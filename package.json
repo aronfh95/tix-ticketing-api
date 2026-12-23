@@ -2,7 +2,6 @@
   "name": "tix-ticketing-api",
   "version": "1.0.0",
   "description": "RESTful ticket booking API built with Node.js, Express, TypeScript, and PostgreSQL. Features JWT authentication, ticket reservations, and automated testing.",
-  "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
