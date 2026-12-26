@@ -3,8 +3,8 @@ import request from "supertest";
 import { randomUUID } from "node:crypto";
 import bcrypt from "bcrypt";
 
-import app from "../app.js";
-import db from "../db/connection.js";
+import app from "../../app.js";
+import db from "../../db/connection.js";
 
 describe("POST /api/auth/register", () => {
   const createdUserEmails: string[] = [];

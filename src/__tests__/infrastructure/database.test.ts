@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import db from "../db/connection.js";
+import db from "../../db/connection.js";
 
 describe("Database connection", () => {
   it("should connect to the test database", async () => {

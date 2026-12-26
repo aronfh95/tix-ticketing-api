@@ -1,14 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
-import { registerUser } from "../services/authService.js";
-import { ConflictError } from "../errors/ConflictError.js";
-import { findUserByEmail, createUser } from "../models/userModel.js";
+import { registerUser } from "../../services/authService.js";
+import { findUserByEmail, createUser } from "../../models/userModel.js";
 
-vi.mock("../models/userModel.js", () => ({
+vi.mock("../../models/userModel.js", () => ({
   findUserByEmail: vi.fn(),
   createUser: vi.fn(),
 }));
 
-vi.mock("../utils/passwordUtils.js", () => ({
+vi.mock("../../utils/passwordUtils.js", () => ({
   hashPassword: vi.fn().mockResolvedValue("mocked-password-hash"),
 }));
 

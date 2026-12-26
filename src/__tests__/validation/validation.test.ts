@@ -2,8 +2,8 @@ import express from "express";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 
-import { validate } from "../middleware/validate.js";
-import { errorHandler } from "../middleware/errorHandler.js";
+import { validate } from "../../middleware/validate.js";
+import { errorHandler } from "../../middleware/errorHandler.js";
 import { testParamsSchema, testQuerySchema, testSchema } from "./testSchema.js";
 
 const app = express();
