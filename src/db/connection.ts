@@ -14,6 +14,15 @@ function getRequiredEnv(name: string): string {
   return value;
 }
 
+if (process.env.NODE_ENV === "test") {
+  if (process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is not allowed in test environment");
+  }
+
+  if (process.env.DB_NAME !== "tix_test_db") {
+    throw new Error("Tests must use tix_test_db");
+  }
+}
 // Initialize pg-promise
 const pgp = pgPromise({});
 
