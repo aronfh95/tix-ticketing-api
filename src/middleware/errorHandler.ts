@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
+import { ConflictError } from "../errors/ConflictError.js";
 
 export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   if (
@@ -35,6 +36,17 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
       },
     });
 
+    return;
+  }
+
+  if (err instanceof ConflictError) {
+    res.status(err.statusCode).json({
+      success: false,
+      error: {
+        code: err.code,
+        message: err.message,
+      },
+    });
     return;
   }
 

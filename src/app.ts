@@ -1,9 +1,11 @@
 import express from "express";
+import authRoutes from "./routes/authRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 
-// Parse incoming JSON requests
+app.use(express.json());
+
 app.get("/health", (_req, res) => {
   res.status(200).json({
     status: "ok",
@@ -11,7 +13,10 @@ app.get("/health", (_req, res) => {
   });
 });
 
-// Handle unknown routes
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+// 404 handler
 app.use((_req, res) => {
   res.status(404).json({
     success: false,
@@ -22,7 +27,7 @@ app.use((_req, res) => {
   });
 });
 
-// Handle application errors
+// Centralized error handler
 app.use(errorHandler);
 
 export default app;
