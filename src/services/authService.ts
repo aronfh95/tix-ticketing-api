@@ -1,8 +1,9 @@
-import type { RegisterInput } from "../schemas/authSchema.js";
+import type { LoginInput, RegisterInput } from "../schemas/authSchema.js";
 import { findUserByEmail, createUser } from "../models/userModel.js";
 import type { PublicUser } from "../models/userModel.js";
-import { hashPassword } from "../utils/passwordUtils.js";
+import { hashPassword, verifyPassword } from "../utils/passwordUtils.js";
 import { ConflictError } from "../errors/ConflictError.js";
+import { generateAccessToken } from "../utils/tokenUtils.js";
 
 export async function registerUser(input: RegisterInput): Promise<PublicUser> {
   const existingUser = await findUserByEmail(input.email);
@@ -35,4 +36,32 @@ export async function registerUser(input: RegisterInput): Promise<PublicUser> {
 
     throw error;
   }
+}
+
+export async function loginUser(
+  input: LoginInput,
+): Promise<{ user: PublicUser; accessToken: string } | null> {
+  const user = await findUserByEmail(input.email);
+
+  if (!user) {
+    return null;
+  }
+
+  const isPasswordValid = await verifyPassword(
+    input.password,
+    user.password_hash,
+  );
+
+  if (!isPasswordValid) {
+    return null;
+  }
+
+  const { password_hash, ...publicUser } = user;
+
+  const accessToken = generateAccessToken(user.id);
+
+  return {
+    user: publicUser,
+    accessToken,
+  };
 }
