@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
-import { getUpcomingEvents } from "../services/eventService.js";
-import type { EventQuery } from "../schemas/eventSchema.js";
+import { getEventById, getUpcomingEvents } from "../services/eventService.js";
+import type { EventIdParams, EventQuery } from "../schemas/eventSchema.js";
 
 export const listEvents: RequestHandler = async (_req, res) => {
   const query = res.locals.query as EventQuery;
@@ -14,5 +14,25 @@ export const listEvents: RequestHandler = async (_req, res) => {
         ? "No upcoming events found"
         : "Upcoming events retrieved successfully",
     data: events,
+  });
+};
+
+export const getEventDetails: RequestHandler = async (_req, res) => {
+  const { id } = res.locals.params as EventIdParams;
+
+  const event = await getEventById(id);
+
+  if (!event) {
+    res.status(404).json({
+      success: false,
+      message: "Event not found",
+    });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Event retrieved successfully",
+    data: event,
   });
 };

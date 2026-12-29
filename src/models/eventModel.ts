@@ -19,6 +19,29 @@ export interface EventRow {
   popularity: string;
 }
 
+export interface EventDetailsRow {
+  id: string;
+  title: string;
+  description: string | null;
+  starts_at: Date;
+
+  venue_id: string;
+  venue_name: string;
+  venue_address: string;
+  venue_city: string;
+  venue_capacity: number;
+
+  category_id: string;
+  category_name: string;
+}
+
+export interface EventTicketRow {
+  id: string;
+  name: string;
+  price: string;
+  available_tickets: string;
+}
+
 export async function findUpcomingEvents(
   query: EventQuery,
 ): Promise<EventRow[]> {
@@ -115,5 +138,80 @@ export async function findUpcomingEvents(
       query.sortBy,
       query.sortOrder,
     ],
+  );
+}
+
+export async function findEventById(
+  id: string,
+): Promise<EventDetailsRow | null> {
+  return db.oneOrNone<EventDetailsRow>(
+    `
+    SELECT
+      e.id,
+      e.title,
+      e.description,
+      e.starts_at,
+
+      v.id AS venue_id,
+      v.name AS venue_name,
+      v.address AS venue_address,
+      v.city AS venue_city,
+      v.capacity AS venue_capacity,
+
+      c.id AS category_id,
+      c.name AS category_name
+
+    FROM events e
+
+    INNER JOIN venues v
+      ON e.venue_id = v.id
+
+    INNER JOIN categories c
+      ON e.category_id = c.id
+
+    WHERE e.id = $1
+    `,
+    [id],
+  );
+}
+
+export async function findEventTickets(
+  eventId: string,
+): Promise<EventTicketRow[]> {
+  return db.manyOrNone<EventTicketRow>(
+    `
+    SELECT
+      t.id,
+      t.name,
+      t.price,
+
+      GREATEST(
+        t.quantity - COALESCE(sales.sold_quantity, 0),
+        0
+      ) AS available_tickets
+
+    FROM tickets t
+
+    LEFT JOIN (
+      SELECT
+        bi.ticket_id,
+        SUM(bi.quantity) AS sold_quantity
+
+      FROM booking_items bi
+
+      INNER JOIN bookings b
+        ON bi.booking_id = b.id
+
+      WHERE b.status = 'confirmed'
+
+      GROUP BY bi.ticket_id
+    ) sales
+      ON sales.ticket_id = t.id
+
+    WHERE t.event_id = $1
+
+    ORDER BY t.price ASC, t.id ASC
+    `,
+    [eventId],
   );
 }

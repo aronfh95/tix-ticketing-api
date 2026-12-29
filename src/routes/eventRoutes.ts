@@ -1,10 +1,14 @@
 import { Router } from "express";
-import { listEvents } from "../controllers/eventController.js";
+import { getEventDetails, listEvents } from "../controllers/eventController.js";
 import { validate } from "../middleware/validate.js";
-import { eventQuerySchema } from "../schemas/eventSchema.js";
+import {
+  eventIdParamSchema,
+  eventQuerySchema,
+} from "../schemas/eventSchema.js";
 
 const router = Router();
 
 router.get("/", validate(eventQuerySchema, "query"), listEvents);
+router.get("/:id", validate(eventIdParamSchema, "params"), getEventDetails);
 
 export default router;

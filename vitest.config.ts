@@ -6,5 +6,6 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     globals: false,
     setupFiles: ["src/__tests__/setup.ts"],
+    fileParallelism: false,
   },
 });
