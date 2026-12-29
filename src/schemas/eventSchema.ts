@@ -29,3 +29,11 @@ export const eventQuerySchema = z
   );
 
 export type EventQuery = z.infer<typeof eventQuerySchema>;
+
+export const eventIdParamSchema = z
+  .object({
+    id: z.uuid(),
+  })
+  .strict();
+
+export type EventIdParams = z.infer<typeof eventIdParamSchema>;
