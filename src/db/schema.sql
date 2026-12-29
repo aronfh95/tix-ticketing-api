@@ -40,6 +40,12 @@ CREATE TABLE events (
         REFERENCES categories(id)
         ON DELETE RESTRICT
 );
+CREATE INDEX idx_events_starts_at
+    ON events (starts_at);
+CREATE INDEX idx_events_venue_id
+    ON events (venue_id);
+CREATE INDEX idx_events_category_id
+    ON events (category_id);
 
 CREATE TABLE tickets (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
