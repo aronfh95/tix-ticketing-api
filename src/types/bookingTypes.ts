@@ -25,3 +25,31 @@ export interface BookingDetails {
   status: "confirmed";
   createdAt: Date;
 }
+
+export interface BookingHistoryItem extends BookingItemDetails {
+  ticketName: string;
+}
+
+export interface BookingHistoryEntry {
+  id: string;
+  userId: string;
+  status: "confirmed" | "cancelled";
+  totalPrice: number;
+  createdAt: Date;
+  cancelledAt: Date | null;
+
+  event: {
+    id: string;
+    title: string;
+    description: string | null;
+    startsAt: Date;
+
+    venue: {
+      id: string;
+      name: string;
+      city: string;
+    };
+  };
+
+  items: BookingHistoryItem[];
+}
