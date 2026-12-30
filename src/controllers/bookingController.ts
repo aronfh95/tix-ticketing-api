@@ -1,6 +1,9 @@
 import type { RequestHandler } from "express";
 
-import { purchaseTickets } from "../services/bookingService.js";
+import {
+  getBookingHistory,
+  purchaseTickets,
+} from "../services/bookingService.js";
 
 import type { AuthenticatedUser } from "../types/authTypes.js";
 import type { PurchaseTicketsInput } from "../types/bookingTypes.js";
@@ -15,5 +18,20 @@ export const createBooking: RequestHandler = async (_req, res) => {
     success: true,
     message: "Booking created successfully",
     data: booking,
+  });
+};
+
+export const listBookings: RequestHandler = async (_req, res) => {
+  const user = res.locals.user as AuthenticatedUser;
+
+  const bookings = await getBookingHistory(user.id);
+
+  res.status(200).json({
+    success: true,
+    message:
+      bookings.length === 0
+        ? "No bookings found"
+        : "Booking history retrieved successfully",
+    data: bookings,
   });
 };

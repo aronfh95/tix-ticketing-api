@@ -1,4 +1,5 @@
 import type { ITask } from "pg-promise";
+import db from "../db/connection.js";
 
 export interface TicketPurchaseRow {
   id: string;
@@ -126,5 +127,77 @@ export async function createBookingItem(
       unit_price
     `,
     [bookingId, ticketId, quantity, unitPrice],
+  );
+}
+
+export interface BookingHistoryRow {
+  booking_id: string;
+  user_id: string;
+  total_price: string;
+  status: "confirmed" | "cancelled";
+  created_at: Date;
+  cancelled_at: Date | null;
+
+  event_id: string;
+  event_title: string;
+  event_description: string | null;
+  starts_at: Date;
+
+  venue_id: string;
+  venue_name: string;
+  city: string;
+
+  ticket_id: string;
+  ticket_name: string;
+  quantity: number;
+  unit_price: string;
+}
+
+export async function findBookingsByUserId(
+  userId: string,
+): Promise<BookingHistoryRow[]> {
+  return db.manyOrNone<BookingHistoryRow>(
+    `
+    SELECT
+      b.id AS booking_id,
+      b.user_id,
+      b.total_price,
+      b.status,
+      b.created_at,
+      b.cancelled_at,
+
+      e.id AS event_id,
+      e.title AS event_title,
+      e.description AS event_description,
+      e.starts_at,
+
+      v.id AS venue_id,
+      v.name AS venue_name,
+      v.city,
+
+      t.id AS ticket_id,
+      t.name AS ticket_name,
+      bi.quantity,
+      bi.unit_price
+
+    FROM bookings b
+
+    INNER JOIN booking_items bi
+      ON bi.booking_id = b.id
+
+    INNER JOIN tickets t
+      ON t.id = bi.ticket_id
+
+    INNER JOIN events e
+      ON e.id = t.event_id
+
+    INNER JOIN venues v
+      ON v.id = e.venue_id
+
+    WHERE b.user_id = $1
+
+    ORDER BY b.created_at DESC, b.id ASC, t.id ASC
+    `,
+    [userId],
   );
 }

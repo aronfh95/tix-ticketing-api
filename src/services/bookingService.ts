@@ -4,6 +4,7 @@ import {
   findTicketForPurchase,
   createBooking,
   createBookingItem,
+  findBookingsByUserId,
 } from "../models/bookingModel.js";
 
 import { NotFoundError } from "../errors/NotFoundError.js";
@@ -14,6 +15,7 @@ import type {
   PurchaseTicketsInput,
   BookingDetails,
   BookingItemDetails,
+  BookingHistoryEntry,
 } from "../types/bookingTypes.js";
 
 interface PreparedTicket {
@@ -116,4 +118,56 @@ export async function purchaseTickets(
       createdAt: booking.created_at,
     };
   });
+}
+
+export async function getBookingHistory(
+  userId: string,
+): Promise<BookingHistoryEntry[]> {
+  const rows = await findBookingsByUserId(userId);
+
+  const bookings = new Map<string, BookingHistoryEntry>();
+
+  for (const row of rows) {
+    let booking = bookings.get(row.booking_id);
+
+    if (!booking) {
+      booking = {
+        id: row.booking_id,
+        userId: row.user_id,
+        status: row.status,
+        totalPrice: Number(row.total_price),
+        createdAt: row.created_at,
+        cancelledAt: row.cancelled_at,
+
+        event: {
+          id: row.event_id,
+          title: row.event_title,
+          description: row.event_description,
+          startsAt: row.starts_at,
+
+          venue: {
+            id: row.venue_id,
+            name: row.venue_name,
+            city: row.city,
+          },
+        },
+
+        items: [],
+      };
+
+      bookings.set(row.booking_id, booking);
+    }
+
+    const unitPriceInCents = Math.round(Number(row.unit_price) * 100);
+
+    booking.items.push({
+      ticketId: row.ticket_id,
+      ticketName: row.ticket_name,
+      quantity: row.quantity,
+      unitPrice: Number(row.unit_price),
+      totalPrice: (unitPriceInCents * row.quantity) / 100,
+    });
+  }
+
+  return Array.from(bookings.values());
 }
