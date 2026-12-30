@@ -5,6 +5,8 @@ import {
   createBooking,
   createBookingItem,
   findBookingsByUserId,
+  findBookingForCancellation,
+  cancelBookingById,
 } from "../models/bookingModel.js";
 
 import { NotFoundError } from "../errors/NotFoundError.js";
@@ -16,7 +18,9 @@ import type {
   BookingDetails,
   BookingItemDetails,
   BookingHistoryEntry,
+  BookingCancellationDetails,
 } from "../types/bookingTypes.js";
+import { ForbiddenError } from "../errors/ForbiddenError.js";
 
 interface PreparedTicket {
   ticketId: string;
@@ -170,4 +174,52 @@ export async function getBookingHistory(
   }
 
   return Array.from(bookings.values());
+}
+
+export async function cancelBooking(
+  userId: string,
+  bookingId: string,
+): Promise<BookingCancellationDetails> {
+  return db.tx(async (transaction) => {
+    const booking = await findBookingForCancellation(transaction, bookingId);
+
+    if (!booking) {
+      throw new NotFoundError("Booking not found");
+    }
+
+    if (booking.user_id !== userId) {
+      throw new ForbiddenError("You are not allowed to cancel this booking");
+    }
+
+    if (booking.status === "cancelled") {
+      throw new ConflictError("Booking is already cancelled");
+    }
+
+    if (!booking.starts_at) {
+      throw new ConflictError("Booking has no associated event");
+    }
+
+    const cancellationLimit = 24 * 60 * 60 * 1000;
+
+    const timeUntilEvent = booking.starts_at.getTime() - Date.now();
+
+    if (timeUntilEvent <= cancellationLimit) {
+      throw new ConflictError(
+        "Bookings can only be cancelled more than 24 hours before the event",
+      );
+    }
+
+    const cancelledBooking = await cancelBookingById(transaction, bookingId);
+
+    return {
+      id: cancelledBooking.id,
+      status: cancelledBooking.status,
+      cancelledAt: cancelledBooking.cancelled_at,
+
+      refund: {
+        amount: Number(cancelledBooking.total_price),
+        status: "simulated",
+      },
+    };
+  });
 }

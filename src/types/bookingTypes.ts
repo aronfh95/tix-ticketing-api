@@ -53,3 +53,14 @@ export interface BookingHistoryEntry {
 
   items: BookingHistoryItem[];
 }
+
+export interface BookingCancellationDetails {
+  id: string;
+  status: "cancelled";
+  cancelledAt: Date;
+
+  refund: {
+    amount: number;
+    status: "simulated";
+  };
+}
