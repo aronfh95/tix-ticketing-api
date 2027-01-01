@@ -201,3 +201,78 @@ export async function findBookingsByUserId(
     [userId],
   );
 }
+
+export interface BookingCancellationRow {
+  id: string;
+  user_id: string;
+  total_price: string;
+  status: "confirmed" | "cancelled";
+  starts_at: Date | null;
+}
+
+export async function findBookingForCancellation(
+  transaction: ITask<{}>,
+  bookingId: string,
+): Promise<BookingCancellationRow | null> {
+  return transaction.oneOrNone<BookingCancellationRow>(
+    `
+    SELECT
+      b.id,
+      b.user_id,
+      b.total_price,
+      b.status,
+
+      (
+        SELECT MIN(e.starts_at)
+        FROM booking_items bi
+
+        INNER JOIN tickets t
+          ON t.id = bi.ticket_id
+
+        INNER JOIN events e
+          ON e.id = t.event_id
+
+        WHERE bi.booking_id = b.id
+      ) AS starts_at
+
+    FROM bookings b
+
+    WHERE b.id = $1
+
+    FOR UPDATE OF b
+    `,
+    [bookingId],
+  );
+}
+
+export interface CancelledBookingRow {
+  id: string;
+  status: "cancelled";
+  total_price: string;
+  cancelled_at: Date;
+}
+
+export async function cancelBookingById(
+  transaction: ITask<{}>,
+  bookingId: string,
+): Promise<CancelledBookingRow> {
+  return transaction.one<CancelledBookingRow>(
+    `
+    UPDATE bookings
+
+    SET
+      status = 'cancelled',
+      cancelled_at = clock_timestamp()
+
+    WHERE id = $1
+      AND status = 'confirmed'
+
+    RETURNING
+      id,
+      status,
+      total_price,
+      cancelled_at
+    `,
+    [bookingId],
+  );
+}

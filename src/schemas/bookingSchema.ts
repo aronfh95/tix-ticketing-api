@@ -28,3 +28,11 @@ export const purchaseTicketsSchema = z
   .strict();
 
 export type PurchaseTicketsBody = z.infer<typeof purchaseTicketsSchema>;
+
+export const bookingIdSchema = z
+  .object({
+    id: z.uuid(),
+  })
+  .strict();
+
+export type BookingIdParams = z.infer<typeof bookingIdSchema>;
